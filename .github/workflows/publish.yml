@@ -1,0 +1,25 @@
+name: npm package check
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        description: Choose a test
+        required: true
+        default: build
+        options: [build, baseline, check]
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the sample package name
+        run: |
+          node --input-type=module <<'JS'
+          const response = await fetch('https://registry.npmjs.org/melkeydev-npm-build-demo-804155d3');
+          console.log('Registry status', response.status);
+          if (response.ok) console.log('Versions', Object.keys((await response.json()).versions));
+          else if (response.status !== 404) process.exitCode = 1;
+          JS
